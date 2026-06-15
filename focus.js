@@ -13,6 +13,20 @@ if (site) {
 updateCountdown();
 setInterval(updateCountdown, 1000);
 
+chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName !== "local" || !changes.sessionEndsAt) {
+    return;
+  }
+
+  const sessionEndsAt = Number(changes.sessionEndsAt.newValue) || 0;
+  if (sessionEndsAt <= Date.now()) {
+    countdown.textContent = returnUrl
+      ? "Session closed. Returning to your page..."
+      : "Session closed. You can go back now.";
+    redirectToOriginalPage();
+  }
+});
+
 function updateCountdown() {
   const remainingMs = Math.max(0, until - Date.now());
 
@@ -21,10 +35,7 @@ function updateCountdown() {
       ? "Session complete. Returning to your page..."
       : "Session complete. You can go back now.";
 
-    if (returnUrl && !hasRedirected) {
-      hasRedirected = true;
-      window.location.replace(returnUrl);
-    }
+    redirectToOriginalPage();
 
     return;
   }
@@ -52,4 +63,13 @@ function getReturnUrl(value) {
   } catch {
     return "";
   }
+}
+
+function redirectToOriginalPage() {
+  if (!returnUrl || hasRedirected) {
+    return;
+  }
+
+  hasRedirected = true;
+  window.location.replace(returnUrl);
 }
