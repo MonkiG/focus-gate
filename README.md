@@ -17,3 +17,9 @@ A small Chromium extension that blocks user-defined pages for a chosen amount of
 4. Start the focus session.
 
 The extension blocks exact domains and their subdomains, so adding `youtube.com` also blocks `www.youtube.com` and `m.youtube.com`.
+
+## Test
+
+```bash
+npm test
+```

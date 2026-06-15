@@ -1,7 +1,7 @@
 const params = new URLSearchParams(window.location.search);
 const site = params.get("site");
 const until = Number(params.get("until")) || 0;
-const returnUrl = getReturnUrl(params.get("returnUrl"));
+const returnUrl = FocusGate.getReturnUrl(params.get("returnUrl"));
 const message = document.querySelector("#message");
 const countdown = document.querySelector("#countdown");
 let hasRedirected = false;
@@ -40,29 +40,7 @@ function updateCountdown() {
     return;
   }
 
-  countdown.textContent = `${formatRemaining(remainingMs)} left`;
-}
-
-function formatRemaining(ms) {
-  const totalSeconds = Math.ceil(ms / 1000);
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
-
-  if (hours > 0) {
-    return `${hours}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-  }
-
-  return `${minutes}:${String(seconds).padStart(2, "0")}`;
-}
-
-function getReturnUrl(value) {
-  try {
-    const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:" ? url.href : "";
-  } catch {
-    return "";
-  }
+  countdown.textContent = `${FocusGate.formatRemaining(remainingMs, { includeHours: true })} left`;
 }
 
 function redirectToOriginalPage() {

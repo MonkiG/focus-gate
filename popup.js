@@ -23,7 +23,7 @@ document.addEventListener("DOMContentLoaded", init);
 siteForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
-  const site = normalizeSite(siteInput.value);
+  const site = FocusGate.normalizeSite(siteInput.value);
   if (!site) {
     siteInput.focus();
     return;
@@ -43,7 +43,7 @@ sessionForm.addEventListener("submit", async (event) => {
     return;
   }
 
-  const minutes = clampDuration(durationInput.value);
+  const minutes = FocusGate.clampDuration(durationInput.value);
   const sessionEndsAt = Date.now() + minutes * 60 * 1000;
   await saveState({ durationMinutes: minutes, sessionEndsAt });
 
@@ -150,7 +150,7 @@ function isSessionActive() {
 
 function getStoredDuration(storedState) {
   if (Number.isFinite(storedState.durationMinutes)) {
-    return clampDuration(state.durationMinutes);
+    return FocusGate.clampDuration(state.durationMinutes);
   }
 
   if (isSessionActive()) {
@@ -162,30 +162,12 @@ function getStoredDuration(storedState) {
 
 function getDisplayDuration() {
   if (Number.isFinite(state.durationMinutes)) {
-    return clampDuration(state.durationMinutes);
+    return FocusGate.clampDuration(state.durationMinutes);
   }
 
   return Math.max(1, Math.ceil((state.sessionEndsAt - Date.now()) / 60000));
 }
 
-function clampDuration(value) {
-  return Math.max(1, Math.min(1440, Number(value) || DEFAULT_STATE.durationMinutes));
-}
-
-function normalizeSite(value) {
-  return String(value)
-    .trim()
-    .toLowerCase()
-    .replace(/^https?:\/\//, "")
-    .replace(/^www\./, "")
-    .split("/")[0]
-    .split(":")[0]
-    .replace(/[^a-z0-9.-]/g, "");
-}
-
 function formatRemaining(ms) {
-  const totalSeconds = Math.ceil(ms / 1000);
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  return `${minutes}:${String(seconds).padStart(2, "0")}`;
+  return FocusGate.formatRemaining(ms);
 }
