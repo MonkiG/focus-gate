@@ -1,8 +1,10 @@
 const params = new URLSearchParams(window.location.search);
 const site = params.get("site");
 const until = Number(params.get("until")) || 0;
+const returnUrl = getReturnUrl(params.get("returnUrl"));
 const message = document.querySelector("#message");
 const countdown = document.querySelector("#countdown");
+let hasRedirected = false;
 
 if (site) {
   message.textContent = `${site} is blocked during your focus session.`;
@@ -15,7 +17,15 @@ function updateCountdown() {
   const remainingMs = Math.max(0, until - Date.now());
 
   if (remainingMs === 0) {
-    countdown.textContent = "Session complete. You can go back now.";
+    countdown.textContent = returnUrl
+      ? "Session complete. Returning to your page..."
+      : "Session complete. You can go back now.";
+
+    if (returnUrl && !hasRedirected) {
+      hasRedirected = true;
+      window.location.replace(returnUrl);
+    }
+
     return;
   }
 
@@ -33,4 +43,13 @@ function formatRemaining(ms) {
   }
 
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
+}
+
+function getReturnUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.href : "";
+  } catch {
+    return "";
+  }
 }

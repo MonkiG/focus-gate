@@ -36,9 +36,7 @@ chrome.webNavigation.onBeforeNavigate.addListener(async (details) => {
     return;
   }
 
-  const focusUrl = chrome.runtime.getURL(
-    `focus.html?site=${encodeURIComponent(targetUrl.hostname)}&until=${sessionEndsAt}`
-  );
+  const focusUrl = buildFocusUrl(targetUrl, sessionEndsAt);
 
   if (details.url !== focusUrl) {
     await chrome.tabs.update(details.tabId, { url: focusUrl });
@@ -74,9 +72,7 @@ async function checkCurrentTab() {
   }
 
   await chrome.tabs.update(tab.id, {
-    url: chrome.runtime.getURL(
-      `focus.html?site=${encodeURIComponent(targetUrl.hostname)}&until=${sessionEndsAt}`
-    )
+    url: buildFocusUrl(targetUrl, sessionEndsAt)
   });
 
   return { redirected: true };
@@ -112,4 +108,14 @@ function normalizeHost(value) {
     .replace(/^www\./, "")
     .split("/")[0]
     .split(":")[0];
+}
+
+function buildFocusUrl(targetUrl, sessionEndsAt) {
+  const params = new URLSearchParams({
+    site: targetUrl.hostname,
+    until: String(sessionEndsAt),
+    returnUrl: targetUrl.href
+  });
+
+  return chrome.runtime.getURL(`focus.html?${params.toString()}`);
 }
