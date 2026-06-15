@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Focus Gate</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main class="shell">
+      <section class="status" aria-live="polite">
+        <p class="eyebrow">Focus Gate</p>
+        <h1 id="sessionTitle">Ready to focus</h1>
+        <p id="sessionSubtitle">Choose sites, set a timer, and start a block session.</p>
+      </section>
+
+      <form id="siteForm" class="site-form">
+        <label for="siteInput">Blocked page</label>
+        <div class="row">
+          <input id="siteInput" type="text" placeholder="youtube.com" autocomplete="off">
+          <button type="submit">Add</button>
+        </div>
+      </form>
+
+      <section class="site-list" aria-labelledby="sitesTitle">
+        <h2 id="sitesTitle">Blocked sites</h2>
+        <ul id="blockedSites"></ul>
+        <p id="emptyState" class="empty">No blocked sites yet.</p>
+      </section>
+
+      <form id="sessionForm" class="session-form">
+        <label for="durationInput">Block duration</label>
+        <div class="duration-row">
+          <input id="durationInput" type="number" min="1" max="1440" step="1" value="25">
+          <span>minutes</span>
+        </div>
+        <button id="startButton" class="primary" type="submit">Start focus session</button>
+        <button id="stopButton" class="secondary" type="button" hidden>Stop session</button>
+      </form>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
